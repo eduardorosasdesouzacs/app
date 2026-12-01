@@ -211,3 +211,60 @@ header h1 {
         padding: 0 15px;
     }
 }
+
+/* TELA DE PERFIL */
+
+.perfil-container {
+    width: 90%;
+    max-width: 450px;
+    padding: 30px;
+    margin: 30px auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+
+.perfil-container h1 {
+    color: #39765b;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.perfil-container p {
+    text-align: center;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.perfil-container label {
+    display: block;
+    font-weight: bold;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    color: #315b47;
+}
+
+.perfil-container input,
+.perfil-container select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.perfil-container button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background: #39765b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.perfil-container button:hover {
+    background: #285c43;
+}

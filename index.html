@@ -23,13 +23,79 @@
             <input type="password" id="senha"
                 placeholder="Digite sua senha">
 
-            <button onclick="entrar()">Logar</button>
+            <button onclick="entrar()">Entrar</button>
 
-            <p id="mensagem"></p>
+<button onclick="criarConta()">Criar conta</button>
+
+<p id="mensagem"></p>
 
         </div>
     </section>
+<!-- TELA DE PERFIL -->
 
+<section id="perfil" class="tela-login escondido">
+
+    <div class="perfil-container">
+
+        <h1>Monte seu perfil</h1>
+        <p>Personalize sua rotina de exercícios!</p>
+
+        <label>Sexo (opcional)</label>
+        <select id="sexo">
+            <option value="">Prefiro não informar</option>
+            <option value="masculino">Masculino</option>
+            <option value="feminino">Feminino</option>
+        </select>
+
+        <label>Altura em cm (opcional)</label>
+        <input type="number" id="altura"
+               placeholder="Altura">
+
+        <label>Peso em kg (opcional)</label>
+        <input type="number" id="peso"
+               placeholder="Peso atual">
+
+        <label>Possui alguma restrição de saúde?</label>
+        <select id="condicao">
+            <option value="">Selecione</option>
+            <option value="nao">Não</option>
+            <option value="sim">Sim</option>
+            <option value="incerto">Não sei</option>
+        </select>
+
+        <label>Qual seu objetivo?</label>
+        <select id="objetivo">
+            <option value="atletico">Condicionamento físico</option>
+            <option value="massa">Desenvolvimento muscular</option>
+            <option value="forca">Ganhar força</option>
+            <option value="resistencia">Melhorar resistência</option>
+            <option value="mobilidade">Melhorar mobilidade</option>
+        </select>
+
+        <label>Nível de experiência</label>
+        <select id="nivel">
+            <option value="iniciante">Iniciante</option>
+            <option value="intermediario">Intermediário</option>
+            <option value="avancado">Avançado</option>
+        </select>
+
+        <label>Dias disponíveis por semana</label>
+        <select id="dias">
+            <option value="2">2 dias</option>
+            <option value="3">3 dias</option>
+            <option value="4">4 dias</option>
+            <option value="5">5 dias</option>
+        </select>
+
+        <button onclick="salvarPerfil()">
+            Gerar meu treino
+        </button>
+
+        <p id="mensagemPerfil"></p>
+
+    </div>
+
+</section>
 
     <!-- MENU PRINCIPAL -->
     <section id="treinos" class="pagina escondido">
@@ -42,62 +108,25 @@
         <main class="conteudo">
 
             <h2>Plano semanal de exercícios</h2>
-
             <div class="card">
-                <h3>Segunda-feira - Pernas e Glúteos</h3>
-                <ul>
-                    <li>Agachamento livre: 3 séries de 15 repetições.</li>
-                    <li>Afundo: 3 séries de 10 repetições por perna.</li>
-                    <li>Elevação pélvica: 3 séries de 15 repetições.</li>
-                    <li>Agachamento sumô: 3 séries de 12 repetições.</li>
-                </ul>
-            </div>
+    <h2>Minha evolução</h2>
 
-            <div class="card">
-                <h3>Terça-feira - Braços e Peito</h3>
-                <ul>
-                    <li>Flexão de braço: 3 séries de 8 repetições.</li>
-                    <li>Flexão com joelhos apoiados: 3 séries de 10.</li>
-                    <li>Prancha: 3 séries de 20 segundos.</li>
-                    <li>Flexão na parede: 3 séries de 12 repetições.</li>
-                </ul>
-            </div>
+    <p id="nivelAtual">Nível atual: Iniciante</p>
 
-            <div class="card">
-                <h3>Quarta-feira - Descanso</h3>
-                <p>
-                    Dia de recuperação muscular.
-                    Faça alongamentos leves ou uma caminhada.
-                </p>
-            </div>
+    <button onclick="evoluirNivel()">
+        Evoluir para o próximo nível
+    </button>
 
-            <div class="card">
-                <h3>Quinta-feira - Abdômen</h3>
-                <ul>
-                    <li>Abdominal tradicional: 3 séries de 15.</li>
-                    <li>Elevação de pernas: 3 séries de 10.</li>
-                    <li>Prancha lateral: 3 séries de 20 segundos.</li>
-                    <li>Abdominal bicicleta: 3 séries de 15.</li>
-                </ul>
-            </div>
+    <button onclick="reduzirNivel()">
+        Voltar ao nível anterior
+    </button>
 
-            <div class="card">
-                <h3>Sexta-feira - Corpo inteiro</h3>
-                <ul>
-                    <li>Polichinelos: 3 séries de 20.</li>
-                    <li>Agachamento: 3 séries de 15.</li>
-                    <li>Flexão de braço: 3 séries de 8.</li>
-                    <li>Prancha: 3 séries de 20 segundos.</li>
-                </ul>
-            </div>
+    <p id="mensagemEvolucao"></p>
+</div>
+<div id="treinoPersonalizado"></div>
+            
 
-            <div class="card">
-                <h3>Sábado e Domingo - Descanso</h3>
-                <p>
-                    Aproveite para descansar, dormir bem e recuperar
-                    as energias.
-                </p>
-            </div>
+            
 
             <p class="aviso">
                 Dica: respeite seus limites, faça aquecimento
@@ -270,6 +299,90 @@
     </section>
 
     <script src="script.js"></script>
+
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+window.criarConta = async function() {
+
+    const email = document.getElementById("usuario").value;
+    const senha = document.getElementById("senha").value;
+    const mensagem = document.getElementById("mensagem");
+
+    if (email.trim() === "" || senha.trim() === "") {
+        mensagem.textContent = "Preencha todos os campos!";
+        return;
+    }
+
+    try {
+
+        await createUserWithEmailAndPassword(auth, email, senha);
+
+        mensagem.textContent = "Conta criada com sucesso!";
+
+        document.getElementById("login").classList.add("escondido");
+        document.getElementById("perfil").classList.remove("escondido");
+
+    } catch (error) {
+
+        if (error.code === "auth/email-already-in-use") {
+            mensagem.textContent = "Esse e-mail já está cadastrado!";
+        } else if (error.code === "auth/weak-password") {
+            mensagem.textContent = "A senha precisa ter pelo menos 6 caracteres!";
+        } else if (error.code === "auth/invalid-email") {
+            mensagem.textContent = "E-mail inválido!";
+        } else {
+            mensagem.textContent = "Erro ao criar conta: " + error.message;
+        }
+
+    }
+
+};
+
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+// Configuração do Firebase
+ const firebaseConfig = {
+    apiKey: "AIzaSyB1TjS8OPiI5q4EKwB4na0MTw9nllXS_SQ",
+    authDomain: "vida-em-equilibrio-tcc.firebaseapp.com",
+    projectId: "vida-em-equilibrio-tcc",
+    storageBucket: "vida-em-equilibrio-tcc.firebasestorage.app",
+    messagingSenderId: "153054891342",
+    appId: "1:153054891342:web:fe995120c73b7714b9621f",
+    measurementId: "G-3124Z0N7HW"
+  };
+
+
+// Inicializar Firebase
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// Função de login
+window.entrar = async function() {
+
+  const email = document.getElementById("usuario").value;
+  const senha = document.getElementById("senha").value;
+  const mensagem = document.getElementById("mensagem");
+
+  try {
+    await signInWithEmailAndPassword(auth, email, senha);
+
+    mensagem.textContent = "Login realizado com sucesso!";
+
+   document.getElementById("login").classList.add("escondido");
+document.getElementById("perfil").classList.remove("escondido");
+
+  } catch (erro) {
+    mensagem.textContent = "E-mail ou senha incorretos.";
+  }
+};
+</script>
+
 
 </body>
 </html>

@@ -106,7 +106,31 @@
         </header>
 
         <main class="conteudo">
+<div class="avisoSaude">
 
+    <h3>⚠️ Aviso importante</h3>
+
+    <p>
+        O Vida em Equilíbrio é uma ferramenta de
+        orientação geral e incentivo à prática de
+        hábitos saudáveis. Suas recomendações não
+        consideram todas as necessidades e
+        particularidades individuais de cada usuário.
+    </p>
+
+    <p>
+        O aplicativo não substitui consultas médicas,
+        avaliações físicas ou o acompanhamento de
+        profissionais de saúde e educação física.
+    </p>
+
+    <p>
+        Antes de iniciar ou modificar sua rotina de
+        exercícios, procure orientação profissional
+        e respeite seus limites.
+    </p>
+
+</div>
             <h2>Plano semanal de exercícios</h2>
             <div class="card">
     <h2>Minha evolução</h2>
@@ -302,6 +326,12 @@
 
 
 <script type="module">
+    import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 window.criarConta = async function() {
@@ -343,7 +373,11 @@ window.criarConta = async function() {
 import {
     getAuth,
     signInWithEmailAndPassword,
-    createUserWithEmailAndPassword
+    createUserWithEmailAndPassword,
+    onAuthStateChanged,
+    setPersistence,
+    browserLocalPersistence,
+    signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 // Configuração do Firebase
@@ -361,25 +395,83 @@ import {
 // Inicializar Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
+window.salvarDadosPerfil = async function(perfil) {
+    const usuario = auth.currentUser;
+
+    if (!usuario) {
+        throw new Error("Usuário não autenticado.");
+    }
+
+    await setDoc(doc(db, "usuarios", usuario.uid), {
+        objetivo: perfil.objetivo,
+        nivel: perfil.nivel,
+        dias: perfil.dias
+    });
+};
+
+window.carregarDadosPerfil = async function() {
+    const usuario = auth.currentUser;
+
+    if (!usuario) {
+        return null;
+    }
+
+    const documento = await getDoc(
+        doc(db, "usuarios", usuario.uid)
+    );
+
+    return documento.exists() ? documento.data() : null;
+};
+setPersistence(auth, browserLocalPersistence)
+    .catch(console.error);
+
+
 
 // Função de login
 window.entrar = async function() {
 
-  const email = document.getElementById("usuario").value;
-  const senha = document.getElementById("senha").value;
-  const mensagem = document.getElementById("mensagem");
+    const email = document.getElementById("usuario").value;
+    const senha = document.getElementById("senha").value;
+    const mensagem = document.getElementById("mensagem");
 
-  try {
-    await signInWithEmailAndPassword(auth, email, senha);
+    try {
+        await signInWithEmailAndPassword(auth, email, senha);
+    } catch (erro) {
+        mensagem.textContent = "E-mail ou senha incorretos.";
+        return;
+    }
 
-    mensagem.textContent = "Login realizado com sucesso!";
+    try {
+        const perfil = await window.carregarDadosPerfil();
 
-   document.getElementById("login").classList.add("escondido");
-document.getElementById("perfil").classList.remove("escondido");
+        if (perfil) {
+            gerarTreino(
+                perfil.objetivo,
+                perfil.nivel,
+                perfil.dias
+            );
 
-  } catch (erro) {
-    mensagem.textContent = "E-mail ou senha incorretos.";
-  }
+            document.getElementById("login")
+                .classList.add("escondido");
+
+            document.getElementById("perfil")
+                .classList.add("escondido");
+
+            mostrarPagina("treinos");
+
+        } else {
+            document.getElementById("login")
+                .classList.add("escondido");
+
+            document.getElementById("perfil")
+                .classList.remove("escondido");
+        }
+
+    } catch (erro) {
+        mensagem.textContent = "Erro ao carregar perfil.";
+        console.error(erro);
+    }
 };
 </script>
 

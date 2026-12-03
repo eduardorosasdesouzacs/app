@@ -26,7 +26,7 @@ function mostrarPagina(paginaSelecionada) {
     });
 
 }
-function salvarPerfil() {
+async function salvarPerfil() {
 
     const objetivo = document.getElementById("objetivo").value;
     const nivel = document.getElementById("nivel").value;
@@ -44,7 +44,17 @@ function salvarPerfil() {
             "Procure orientação profissional antes de iniciar um plano personalizado.";
         return;
     }
-
+try {
+    await window.salvarDadosPerfil({
+        objetivo: objetivo,
+        nivel: nivel,
+        dias: dias
+    });
+} catch (erro) {
+    mensagem.textContent = "Erro ao salvar o perfil.";
+    console.error(erro);
+    return;
+}
     gerarTreino(objetivo, nivel, dias);
 
     document.getElementById("perfil").classList.add("escondido");
@@ -166,15 +176,36 @@ document.getElementById("nivelAtual").textContent =
 
         if (diasAtivos.includes(indice)) {
 
-            const atividade =
-                atividades[contador % atividades.length];
+            const quantidadePorNivel = {
+    iniciante: 2,
+    intermediario: 3,
+    avancado: 4
+};
+
+const quantidade = Math.min(
+    quantidadePorNivel[nivel] || 2,
+    atividades.length
+);
+console.log("Nível:", nivel);
+console.log("Quantidade:", quantidade);
+console.log("Exercícios disponíveis:", atividades.length);const exerciciosDia = [];
+
+for (let i = 0; i < quantidade; i++) {
+    exerciciosDia.push(
+        atividades[(contador + i) % atividades.length]
+    );
+}
 
             contador++;
 
             container.innerHTML += `
                 <div class="card">
                     <h3>${dia}</h3>
-                    <p>${atividade}</p>
+                    <ul>
+    ${exerciciosDia.map(exercicio =>
+        `<li>${exercicio}</li>`
+    ).join("")}
+</ul>
                     <p>Nível informado: ${nivel}</p>
                     <p>Respeite seus limites e faça pausas.</p>
                 </div>
@@ -195,55 +226,79 @@ document.getElementById("nivelAtual").textContent =
 
 }
 function evoluirNivel() {
-
-    const nivel = document.getElementById("nivel");
-    const mensagem = document.getElementById("mensagemEvolucao");
-
-    if (nivel.value === "iniciante") {
-
-        nivel.value = "intermediario";
-
-    } else if (nivel.value === "intermediario") {
-
-        nivel.value = "avancado";
-
-    } else {
-
-        mensagem.textContent =
-            "Você já está no nível máximo!";
-        return;
-    }
-
-    atualizarNivel();
+    atualizarNivel(1);
 }
 
 function reduzirNivel() {
-
-    const nivel = document.getElementById("nivel");
-
-    if (nivel.value === "avancado") {
-
-        nivel.value = "intermediario";
-
-    } else {
-
-        nivel.value = "iniciante";
-    }
-
-    atualizarNivel();
+    atualizarNivel(-1);
 }
 
-function atualizarNivel() {
+let atualizandoNivel = false;
 
-    const objetivo = document.getElementById("objetivo").value;
-    const nivel = document.getElementById("nivel").value;
-    const dias = Number(document.getElementById("dias").value);
+async function atualizarNivel(direcao) {
 
-    document.getElementById("nivelAtual").textContent =
-        "Nível atual: " + nivel;
+    if (atualizandoNivel) return;
 
-    document.getElementById("mensagemEvolucao").textContent =
-        "Nível atualizado com sucesso!";
+    atualizandoNivel = true;
 
-    salvarPerfil();
+    const mensagem = document.getElementById("mensagemEvolucao");
+
+    try {
+
+        const perfil = await window.carregarDadosPerfil();
+
+        if (!perfil) {
+            mensagem.textContent = "Perfil não encontrado.";
+            return;
+        }
+
+        const niveis = [
+            "iniciante",
+            "intermediario",
+            "avancado"
+        ];
+
+        const atual = niveis.indexOf(perfil.nivel);
+        const proximo = atual + direcao;
+
+        if (atual === -1) {
+            mensagem.textContent = "Nível inválido.";
+            return;
+        }
+
+        if (proximo > 2) {
+            mensagem.textContent = "Você já está no nível máximo!";
+            return;
+        }
+
+        if (proximo < 0) {
+            mensagem.textContent = "Você já está no nível inicial!";
+            return;
+        }
+
+        const novoNivel = niveis[proximo];
+
+        await window.salvarDadosPerfil({
+            ...perfil,
+            nivel: novoNivel
+        });
+
+        document.getElementById("nivel").value = novoNivel;
+
+        gerarTreino(
+            perfil.objetivo,
+            novoNivel,
+            Number(perfil.dias)
+        );
+
+        mensagem.textContent = "Nível atualizado com sucesso!";
+
+    } catch (erro) {
+
+        mensagem.textContent = "Erro ao atualizar o nível.";
+        console.error(erro);
+
+    } finally {
+        atualizandoNivel = false;
+    }
 }

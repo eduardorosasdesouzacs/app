@@ -268,3 +268,27 @@ header h1 {
 .perfil-container button:hover {
     background: #285c43;
 }
+.avisoSaude {
+    background-color: #fff8e7;
+    border-left: 5px solid #e0a52b;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 25px;
+    color: #55472d;
+}
+
+.avisoSaude h3 {
+    color: #946200;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.avisoSaude p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.avisoSaude p:last-child {
+    margin-bottom: 0;
+}
